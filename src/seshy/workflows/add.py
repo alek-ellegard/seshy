@@ -52,9 +52,19 @@ def run(quick: bool) -> None:
         add_session(name, path, icon, number)
         message = f"Added session: {number} {name} {icon}"
         click.echo(message)
-        subprocess.run(
-            ["claude-real", "-p", f"/organize-sesh-sessions {message}"],
-            cwd=SESH_TOML_PATH.parent,
-        )
+        prompt = f"/organize-sesh-sessions {message}"
+        for executable in ("claude", "claude-real"):
+            try:
+                result = subprocess.run(
+                    [executable, "-p", prompt], cwd=SESH_TOML_PATH.parent
+                )
+            except OSError:
+                continue
+            if result.returncode == 0:
+                break
+        else:
+            raise click.ClickException(
+                "Session added, but organization failed with claude and claude-real"
+            )
     else:
         click.echo("Aborted.")
