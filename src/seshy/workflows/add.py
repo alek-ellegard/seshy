@@ -56,7 +56,9 @@ def run(quick: bool) -> None:
         for executable in ("claude", "claude-real"):
             try:
                 result = subprocess.run(
-                    [executable, "-p", prompt], cwd=SESH_TOML_PATH.parent
+                    [executable, "-p", prompt],
+                    cwd=SESH_TOML_PATH.parent,
+                    stdin=subprocess.DEVNULL,
                 )
             except OSError:
                 continue
