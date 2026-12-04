@@ -98,7 +98,7 @@ source "$(seshy shell-path)"
 
 ## Configuration
 
-Sessions are defined in `~/.config/sesh/sesh.toml`. Seshy preferences (icons, groups) live in `~/.config/seshy/config.toml` (auto-created on first use).
+Sessions are defined in `~/.config/sesh/sesh.toml`. Seshy preferences (icons, groups, quick-mode windows) live in `~/.config/seshy/config.toml` (auto-created on first use).
 
 To keep these files elsewhere, export `SESH_CONFIG_PATH` for session definitions
 and `SESHY_CONFIG_PATH` for Seshy preferences. Both paths support `~` expansion.
