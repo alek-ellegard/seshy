@@ -5,9 +5,11 @@ import sys
 
 import click
 
+from .backend import detect
 from .fzf import fzf_select
 from .toml_ops import SESH_TOML_PATH, get_session_line_number, list_sessions
 from .workflows import add as add_workflow
+from .workflows import connect as connect_workflow
 from .workflows import delete as delete_workflow
 from .workflows import startup as startup_workflow
 
@@ -58,7 +60,7 @@ class AliasGroup(click.Group):
 
 @click.group(cls=AliasGroup)
 def cli():
-    """Seshy - manage sesh.toml tmux sessions."""
+    """Seshy - manage sesh.toml sessions in tmux or Rex."""
     pass
 
 
@@ -152,6 +154,28 @@ def config(ctx):
         click.echo("No config file found. One will be created on first use.")
 
 
+@cli.command()
+@click.argument("name", required=False)
+@click.option(
+    "-t", "--tab", is_flag=True, help="Rex: open as a tab here instead of switching"
+)
+def connect(name: str | None, tab: bool):
+    """Pick (fzf) or name a session and jump to it via tmux or Rex."""
+    connect_workflow.run(name, tab)
+
+
+@cli.command()
+def popup():
+    """Open the connect picker in a tmux popup or Rex floating pane."""
+    connect_workflow.popup()
+
+
+@cli.command()
+def backend():
+    """Print the detected multiplexer backend (tmux|rex)."""
+    click.echo(detect())
+
+
 @cli.command("shell-path")
 def shell_path():
     """Print path to shell functions for sourcing."""
@@ -169,6 +193,7 @@ cli.add_alias("read", "r")
 cli.add_alias("update", "u")
 cli.add_alias("delete", "rm")
 cli.add_alias("startup", "s")
+cli.add_alias("connect", "c")
 
 
 def main():

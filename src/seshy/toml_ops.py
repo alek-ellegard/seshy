@@ -1,5 +1,6 @@
 """TOML operations for sesh.toml management."""
 
+import os
 import re
 from pathlib import Path
 
@@ -8,7 +9,10 @@ from tomlkit import TOMLDocument
 
 from .config import get_quick_windows
 
-SESH_TOML_PATH = Path.home() / ".config" / "sesh" / "sesh.toml"
+SESH_TOML_PATH = Path(
+    os.environ.get("SESH_CONFIG_PATH")
+    or Path.home() / ".config" / "sesh" / "sesh.toml"
+).expanduser()
 
 
 def load_config() -> TOMLDocument:
@@ -164,3 +168,17 @@ def delete_session(name: str) -> bool:
 
     SESH_TOML_PATH.write_text(new_content)
     return True
+
+
+def get_entries() -> list[dict[str, str]]:
+    """Return configured sessions as dicts with name, path, startup_command."""
+    doc = load_config()
+    default_cmd = doc.get("default_session", {}).get("startup_command", "")
+    return [
+        {
+            "name": str(s.get("name", "")),
+            "path": str(s.get("path", "")),
+            "startup_command": str(s.get("startup_command", default_cmd)),
+        }
+        for s in doc.get("session", [])
+    ]
