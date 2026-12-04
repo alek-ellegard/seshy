@@ -6,8 +6,9 @@ import sys
 
 import click
 
+from ..backend import Entry, get_backend
 from ..config import get_startup_groups
-from ..toml_ops import list_sessions
+from ..toml_ops import get_entries, list_sessions
 
 
 def match_sessions(patterns: list[str], sessions: list[str]) -> list[str]:
@@ -22,13 +23,17 @@ def match_sessions(patterns: list[str], sessions: list[str]) -> list[str]:
 
 
 def launch_session(name: str) -> bool:
-    """Launch a session via sesh connect (detached)."""
+    """Launch a session through the active backend without switching to it."""
+    entry = next(
+        (
+            Entry(e["name"], e["path"], "config", e["startup_command"])
+            for e in get_entries()
+            if e["name"] == name
+        ),
+        Entry(name, "", "config"),
+    )
     try:
-        subprocess.run(
-            ["sesh", "connect", name],
-            check=True,
-            capture_output=True,
-        )
+        get_backend().connect(entry, switch=False)
         return True
     except subprocess.CalledProcessError:
         return False

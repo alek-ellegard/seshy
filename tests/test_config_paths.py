@@ -39,7 +39,7 @@ with patch('seshy.cli.fzf_select', return_value='dotfiles'):
         assert runner.invoke(cli, ['update']).exit_code == 0
         editor.assert_called_once_with('nvim', ['nvim', '+1', str(SESH_TOML_PATH)])
 CONFIG_PATH.write_text('[groups]\\nwork = ["dotfiles"]\\n')
-with patch('seshy.workflows.startup.subprocess.run') as launch:
+with patch('seshy.backend.subprocess.run') as launch:
     assert runner.invoke(cli, ['startup', 'work']).exit_code == 0
     launch.assert_called_once_with(
         ['sesh', 'connect', 'dotfiles'], check=True, capture_output=True
@@ -50,6 +50,7 @@ with patch('seshy.workflows.startup.subprocess.run') as launch:
             os.environ,
             SESH_CONFIG_PATH=str(sessions),
             SESHY_CONFIG_PATH=str(preferences),
+            SESHY_BACKEND="tmux",
         ),
         capture_output=True,
         text=True,
